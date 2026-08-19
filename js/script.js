@@ -31,7 +31,7 @@ io.observe(el);
 function mountScrub(useScroll){
 var section=document.getElementById('heroScrub'),canvas=document.getElementById('heroCanvas');
 if(!section||!canvas)return;
-var ctx=canvas.getContext('2d'),cur=-1,TOTAL=122,PATH='https://cdn.jsdelivr.net/gh/guilhermem-design/voy-de-onde-vem-a-caneta@2a4017a/frames/pens/frame_',EXT=window.__webp?'webp':'jpg';
+var ctx=canvas.getContext('2d'),cur=-1,TOTAL=122,PATH='https://cdn.jsdelivr.net/gh/guilhermem-design/voy-de-onde-vem-a-caneta@main/frames/pens-v2/frame_',EXT=window.__webp?'webp':'jpg';
 var step=(useScroll&&__mob)?2:1,nums=[];for(var i=1;i<=TOTAL;i+=step)nums.push(i);if(nums[nums.length-1]!==TOTAL)nums.push(TOTAL);
 var N=nums.length,imgs=new Array(N),started=false;
 var ov=document.getElementById('scrubOverlay'),chk=section.querySelector('.scrub-check'),circ=section.querySelector('.scrub-check circle'),pth=section.querySelector('.scrub-check path'),ltr=section.querySelector('.scrub-letter');
@@ -41,7 +41,7 @@ if(pth){pth.style.strokeDasharray=pthLen;pth.style.strokeDashoffset=pthLen;}
 function cl(v){return v<0?0:v>1?1:v}function eo(t){return 1-Math.pow(1-t,3)}
 function setOverlay(p){if(!ov)return;var ca=eo(cl((p-0.34)/0.16)),cb=eo(cl((p-0.44)/0.18)),lt=eo(cl((p-0.52)/0.26));if(chk)chk.style.opacity=ca;if(circ)circ.style.strokeDashoffset=(circLen*(1-ca)).toFixed(1);if(pth)pth.style.strokeDashoffset=(pthLen*(1-cb)).toFixed(1);if(ltr){ltr.style.opacity=lt;ltr.style.transform='translateY('+(28*(1-lt)).toFixed(1)+'px)';}ov.style.setProperty('--ovy',((0.5-p)*70).toFixed(1)+'px');}
 function imgAt(k){var img=imgs[k];if(img&&img.complete&&img.naturalWidth)return img;for(var j=k;j>=0;j--){if(imgs[j]&&imgs[j].complete&&imgs[j].naturalWidth)return imgs[j];}for(var j2=k+1;j2<N;j2++){if(imgs[j2]&&imgs[j2].complete&&imgs[j2].naturalWidth)return imgs[j2];}return null;}
-function draw(k){var img=imgAt(k);if(!img)return;var dpr=__dpr(),cw=canvas.width/dpr,ch=canvas.height/dpr,iw=img.naturalWidth,ih=img.naturalHeight,scale=Math.max(cw/iw,ch/ih),dw=iw*scale,dh=ih*scale,dx=(cw-dw)/2,dy=(ch-dh)/2;ctx.clearRect(0,0,cw,ch);ctx.drawImage(img,dx,dy,dw,dh);cur=k;}
+function draw(k){var img=imgAt(k);if(!img)return;var dpr=__dpr(),cw=canvas.width/dpr,ch=canvas.height/dpr,iw=img.naturalWidth,ih=img.naturalHeight,scale=Math.min(cw/iw,ch/ih),dw=iw*scale,dh=ih*scale,dx=(cw-dw)/2,dy=(ch-dh)/2;ctx.clearRect(0,0,cw,ch);ctx.drawImage(img,dx,dy,dw,dh);cur=k;}
 function resize(){var stage=section.querySelector('.frame-scrub-stage'),r=stage.getBoundingClientRect(),dpr=__dpr();canvas.width=r.width*dpr;canvas.height=r.height*dpr;canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);if(cur>=0)draw(cur);}
 function loadFrame(k){if(imgs[k])return;var im=new Image();im.decoding='async';im.onload=function(){if(cur<0){resize();draw(0);}else draw(cur);};im.src=PATH+String(nums[k]).padStart(3,'0')+'.'+EXT;imgs[k]=im;}
 function loadAll(){if(started)return;started=true;for(var k=0;k<N;k++)loadFrame(k);}
